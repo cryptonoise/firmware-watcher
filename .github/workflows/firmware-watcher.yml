@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'NiYien/**'
-      - 'NikonD-850/**'
+      - 'Nikon-D850/**'
       - '.github/workflows/firmware-watcher.yml'
   schedule:
     - cron: "0 0 * * *"
@@ -55,7 +55,7 @@ jobs:
           python-version: "3.x"
       - name: Read Nikon Download Center
         id: firmware
-        run: python NikonD-850/check_firmware.py
+        run: python Nikon-D850/check_firmware.py
       - name: Publish release if version is new
         env:
           GH_TOKEN: ${{ github.token }}
