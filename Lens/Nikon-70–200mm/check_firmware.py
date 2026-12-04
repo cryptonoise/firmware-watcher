@@ -65,7 +65,7 @@ def main():
     if start is None:
         raise ValueError(f"Could not find the {LENS_NAME} firmware entry on Nikon's product page")
 
-    section = parser.events[start:start + 35]
+    section = parser.events[start:start + 250]
     section_text = " ".join(value for kind, value in section if kind == "text")
 
     version_match = re.search(
