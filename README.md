@@ -11,7 +11,7 @@
 firmware-watcher/
 ├── NiYien/
 │   └── check_firmware.py
-├── NikonD-850/
+├── Nikon-D850/
 │   └── check_firmware.py
 └── .github/
     └── workflows/
