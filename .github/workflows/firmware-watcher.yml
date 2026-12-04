@@ -1,6 +1,12 @@
 name: Firmware Watcher
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'NiYien/**'
+      - 'NikonD-850/**'
+      - '.github/workflows/firmware-watcher.yml'
   schedule:
     - cron: "17 */6 * * *"
     - cron: "41 5 * * *"
@@ -16,7 +22,7 @@ concurrency:
 jobs:
   niyien-a1:
     name: Check NiYien Senseflow A1
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 */6 * * *'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '17 */6 * * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
