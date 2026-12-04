@@ -59,7 +59,7 @@ def main():
             for index, (kind, value) in enumerate(parser.events)
             if kind == "text"
             and LENS_NAME.casefold() in value.casefold()
-                    ),
+        ),
         None,
     )
     if start is None:
@@ -69,7 +69,7 @@ def main():
     section_text = " ".join(value for kind, value in section if kind == "text")
 
     version_match = re.search(
-        r"(?:Firmware\\s*)?Ver\\.?\\s*([0-9]+(?:\\.[0-9]+)+)",
+        r"(?:Firmware\s*)?Ver\.?\s*([0-9]+(?:\.[0-9]+)+)",
         section_text,
         re.IGNORECASE,
     )
@@ -78,13 +78,13 @@ def main():
 
     download_page = None
     for kind, value in section:
-        if kind == "link" and re.search(r"/(?:en/)?download/fw/\\d+\\.html", value):
+        if kind == "link" and re.search(r"/(?:en/)?download/fw/\d+\.html", value):
             download_page = urljoin(PRODUCT_URL, value)
             break
     if not download_page:
         raise ValueError("Found the lens firmware version but could not locate its official download page")
 
-    date_match = re.search(r"\\b(20\\d{2}/\\d{1,2}/\\d{1,2})\\b", section_text)
+    date_match = re.search(r"\b(20\d{2}/\d{1,2}/\d{1,2})\b", section_text)
     release_date = date_match.group(1) if date_match else "not listed"
     version = version_match.group(1)
 
