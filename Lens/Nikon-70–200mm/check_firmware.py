@@ -57,11 +57,11 @@ def main():
     lens_pattern = re.escape(LENS_NAME)
     version_patterns = (
         re.compile(
-            r"(?:Firmware|Прошивка)\\s+" + lens_pattern + r"\\s+Ver\\.?\\s*([0-9]+(?:\\.[0-9]+)+)",
+            r"(?:Firmware|Прошивка)\s+" + lens_pattern + r"\s+Ver\.?\s*([0-9]+(?:\.[0-9]+)+)",
             re.IGNORECASE,
         ),
         re.compile(
-            lens_pattern + r"\\s+(?:Firmware|Прошивка)\\s+Ver\\.?\\s*([0-9]+(?:\\.[0-9]+)+)",
+            lens_pattern + r"\s+(?:Firmware|Прошивка)\s+Ver\.?\s*([0-9]+(?:\.[0-9]+)+)",
             re.IGNORECASE,
         ),
     )
@@ -76,7 +76,7 @@ def main():
         (
             urljoin(PRODUCT_URL, value)
             for kind, value in parser.events
-            if kind == "link" and re.search(r"/(?:en/)?download/fw/\\d+\\.html", value)
+            if kind == "link" and re.search(r"/(?:en/)?download/fw/\d+\.html", value)
         ),
         None,
     )
@@ -85,7 +85,7 @@ def main():
 
     version = version_match.group(1)
     date_match = re.search(
-        r"(?:Firmware|Прошивка)\\s+" + lens_pattern + r".{0,80}?\\b(20\\d{2}/\\d{1,2}/\\d{1,2})\\b",
+        r"(?:Firmware|Прошивка)\s+" + lens_pattern + r".{0,80}?\b(20\d{2}/\d{1,2}/\d{1,2})\b",
         page_text,
         re.IGNORECASE,
     )
