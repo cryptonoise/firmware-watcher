@@ -84,11 +84,8 @@ def main():
         raise ValueError("Found the lens firmware version but could not locate its official download page")
 
     version = version_match.group(1)
-    date_match = re.search(
-        r"(?:Firmware|Прошивка)\s+" + lens_pattern + r".{0,80}?\b(20\d{2}/\d{1,2}/\d{1,2})\b",
-        page_text,
-        re.IGNORECASE,
-    )
+    version_tail = page_text[version_match.end():version_match.end() + 120]
+    date_match = re.search(r"\b(20\d{2}/\d{1,2}/\d{1,2})\b", version_tail)
     release_date = date_match.group(1) if date_match else "not listed"
 
     body = [
