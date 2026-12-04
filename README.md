@@ -4,6 +4,7 @@
 
 - **NiYien Senseflow A1** — официальный JSON-манифест NiYien.
 - **Nikon D850** — официальный Nikon Download Center, отслеживается только версия C Firmware.
+- **NIKKOR 70–200mm f/2.8E FL ED VR** — официальная страница прошивок объектива Nikon.
 
 ## Структура
 
