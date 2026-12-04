@@ -59,8 +59,7 @@ def main():
             for index, (kind, value) in enumerate(parser.events)
             if kind == "text"
             and LENS_NAME.casefold() in value.casefold()
-            and "firmware" in value.casefold()
-        ),
+                    ),
         None,
     )
     if start is None:
