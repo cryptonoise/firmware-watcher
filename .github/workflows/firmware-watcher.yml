@@ -6,6 +6,7 @@ on:
     paths:
       - 'NiYien/**'
       - 'Nikon-D850/**'
+      - 'Lens/**'
       - '.github/workflows/firmware-watcher.yml'
   schedule:
     - cron: "0 0 * * *"
@@ -56,6 +57,31 @@ jobs:
       - name: Read Nikon Download Center
         id: firmware
         run: python Nikon-D850/check_firmware.py
+      - name: Publish release if version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.firmware.outputs.tag }}
+          TITLE: ${{ steps.firmware.outputs.title }}
+          BODY: ${{ steps.firmware.outputs.body }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; no change."
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$BODY"
+          fi
+
+  nikon-70-200mm:
+    name: Check Nikon 70-200mm f/2.8E FL ED VR lens
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - name: Read Nikon lens firmware entry
+        id: firmware
+        run: python Lens/Nikon-70–200mm/check_firmware.py
       - name: Publish release if version is new
         env:
           GH_TOKEN: ${{ github.token }}
