@@ -19,8 +19,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 */6 * * *'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.x"
       - name: Read official firmware manifest
@@ -28,10 +28,10 @@ jobs:
         run: python NiYien/check_firmware.py
       - name: Publish release if version is new
         env:
-          GH_TOKEN: \${{ github.token }}
-          TAG: \${{ steps.firmware.outputs.tag }}
-          TITLE: \${{ steps.firmware.outputs.title }}
-          BODY: \${{ steps.firmware.outputs.body }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.firmware.outputs.tag }}
+          TITLE: ${{ steps.firmware.outputs.title }}
+          BODY: ${{ steps.firmware.outputs.body }}
         run: |
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists; no change."
@@ -44,8 +44,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '41 5 * * *'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.x"
       - name: Read Nikon Download Center
@@ -53,10 +53,10 @@ jobs:
         run: python NikonD-850/check_firmware.py
       - name: Publish release if version is new
         env:
-          GH_TOKEN: \${{ github.token }}
-          TAG: \${{ steps.firmware.outputs.tag }}
-          TITLE: \${{ steps.firmware.outputs.title }}
-          BODY: \${{ steps.firmware.outputs.body }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.firmware.outputs.tag }}
+          TITLE: ${{ steps.firmware.outputs.title }}
+          BODY: ${{ steps.firmware.outputs.body }}
         run: |
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists; no change."
