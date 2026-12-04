@@ -14,6 +14,9 @@ firmware-watcher/
 │   └── check_firmware.py
 ├── Nikon-D850/
 │   └── check_firmware.py
+├── Lens/
+│   └── Nikon-70–200mm/
+│       └── check_firmware.py
 └── .github/
     └── workflows/
         └── firmware-watcher.yml
@@ -33,6 +36,7 @@ GitHub Actions запускает отдельную проверку для к�
 
 - `niyien-a1-vX.Y.Z`
 - `nikon-d850-vX.Y`
+- `nikon-70-200mm-vX.Y`
 
 ## Уведомления
 
