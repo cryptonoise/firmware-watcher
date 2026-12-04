@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read the D850 firmware entry from Nikon's official Download Center."""
+"""Read the D850 firmware entry from Nikon official Download Center."""
 import os, re, sys, urllib.error, urllib.request
 from html.parser import HTMLParser
 from urllib.parse import urljoin
@@ -11,24 +11,20 @@ def fetch(url):
     with urllib.request.urlopen(req, timeout=30) as response:
         return response.read().decode("utf-8", "replace")
 
-class Rows(HTMLParser):
+class PageEvents(HTMLParser):
+    """Preserve text and links in document order; Nikon renders this section without tr rows."""
     def __init__(self):
         super().__init__()
-        self.rows, self.row = [], None
+        self.events = []
     def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "tr":
-            self.row = {"text": [], "links": []}
-        elif tag == "a" and self.row is not None and attrs.get("href"):
-            self.row["links"].append(attrs["href"])
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.events.append(("link", href))
     def handle_data(self, data):
-        if self.row is not None:
-            self.row["text"].append(data)
-    def handle_endtag(self, tag):
-        if tag == "tr" and self.row is not None:
-            self.row["text"] = " ".join(" ".join(self.row["text"]).split())
-            self.rows.append(self.row)
-            self.row = None
+        value = " ".join(data.split())
+        if value:
+            self.events.append(("text", value))
 
 def output(name, value):
     path = os.environ.get("GITHUB_OUTPUT")
@@ -40,46 +36,44 @@ def output(name, value):
         f.write(f"{name}<<{delimiter}\n{value}\n{delimiter}\n")
 
 def main():
-    html = fetch(PRODUCT_URL)
-    parser = Rows()
-    parser.feed(html)
-    found = None
-    for row in parser.rows:
-        text = row["text"]
-        vm = re.search(r"D850\s+Firmware\s+C\s*:\s*Ver\.?\s*([0-9]+(?:\.[0-9]+)+)", text, re.I)
-        if not vm:
-            continue
-        links = [urljoin(PRODUCT_URL, x) for x in row["links"] if re.search(r"/(?:en/)?download/fw/\d+\.html", x)]
-        if not links:
-            raise ValueError("D850 firmware row found, but its download-page link could not be parsed")
-        dm = re.search(r"\b(20\d{2}[/-]\d{1,2}[/-]\d{1,2})\b", text)
-        found = (vm.group(1), dm.group(1) if dm else "not listed", links[0])
-        break
-    if not found:
-        if re.search(r"D850\s+Firmware\s+C\s*:\s*Ver\.?\s*[0-9]", html, re.I):
-            raise ValueError("Nikon page layout changed; firmware version is visible but row/link parsing failed")
-        raise ValueError("Could not find D850 Firmware C on Nikon's official product page")
-
-    version, release_date, download_page = found
+    parser = PageEvents()
+    parser.feed(fetch(PRODUCT_URL))
+    start = next((i for i, (kind, value) in enumerate(parser.events)
+                  if kind == "text" and re.search(r"D850\\s+Firmware", value, re.I)), None)
+    if start is None:
+        raise ValueError("Could not find D850 Firmware entry in Nikon product-page text")
+    section = parser.events[start:start + 50]
+    section_text = " ".join(value for kind, value in section if kind == "text")
+    vm = re.search(r"D850\\s+Firmware\\s+C\\s*:\\s*Ver\\.?\\s*([0-9]+(?:\\.[0-9]+)+)", section_text, re.I)
+    if not vm:
+        raise ValueError("Found D850 firmware entry but could not read C firmware version")
+    download_page = None
+    for kind, value in section:
+        if kind == "text" and "Distortion Control Data" in value:
+            break
+        if kind == "link" and re.search(r"/(?:en/)?download/fw/\\d+\\.html", value):
+            download_page = urljoin(PRODUCT_URL, value)
+            break
+    if not download_page:
+        raise ValueError("Found D850 firmware version but could not locate its official download page")
+    dm = re.search(r"\\b(20\\d{2}[/-]\\d{1,2}[/-]\\d{1,2})\\b", section_text)
+    release_date = dm.group(1) if dm else "not listed"
+    version = vm.group(1)
     page = fetch(download_page)
     plain = " ".join(re.sub(r"<[^>]+>", " ", page).split())
-    fm = re.search(r"\b(D850_[0-9]{4}\.bin)\b", plain, re.I)
+    fm = re.search(r"\\b(D850_[0-9]{4}\\.bin)\\b", plain, re.I)
     if not fm:
-        raise ValueError("Could not extract the D850 firmware .bin filename from Nikon's download page")
-    cm = re.search(r"(Changes from [0-9.]+ to [0-9.]+.*?)(?:\s+(?:Notes|Firmware|Download|Related)|$)", plain, re.I)
-    body = [
-        f"Official Nikon D850 C firmware: **{version}**", "",
-        f"- Released: {release_date}",
-        f"- Firmware file: {fm.group(1)}",
-        f"- Nikon download page: {download_page}",
-        f"- Product firmware list: {PRODUCT_URL}"
-    ]
+        raise ValueError("Could not extract D850 firmware .bin filename from Nikon download page")
+    cm = re.search(r"(Changes from [0-9.]+ to [0-9.]+.*?)(?:\\s+(?:Notes|Firmware|Download|Related)|$)", plain, re.I)
+    body = [f"Official Nikon D850 C firmware: **{version}**", "", f"- Released: {release_date}",
+            f"- Firmware file: `{fm.group(1)}`", f"- Nikon download page: {download_page}",
+            f"- Product firmware list: {PRODUCT_URL}"]
     if cm:
         body += ["", "### Changes", "", cm.group(1).strip()]
     output("version", version)
     output("tag", f"nikon-d850-v{version}")
     output("title", f"Nikon D850 C firmware {version}")
-    output("body", "\n".join(body))
+    output("body", "\\n".join(body))
     print(f"Nikon D850 C firmware detected: {version} ({release_date})")
 
 if __name__ == "__main__":
