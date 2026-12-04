@@ -1,0 +1,65 @@
+name: Firmware Watcher
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: firmware-watcher
+  cancel-in-progress: false
+
+jobs:
+  niyien-a1:
+    name: Check NiYien Senseflow A1
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 */6 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Read official firmware manifest
+        id: firmware
+        run: python NiYien/check_firmware.py
+      - name: Publish release if version is new
+        env:
+          GH_TOKEN: \${{ github.token }}
+          TAG: \${{ steps.firmware.outputs.tag }}
+          TITLE: \${{ steps.firmware.outputs.title }}
+          BODY: \${{ steps.firmware.outputs.body }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; no change."
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$BODY"
+          fi
+
+  nikon-d850:
+    name: Check Nikon D850
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '41 5 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Read Nikon Download Center
+        id: firmware
+        run: python NikonD-850/check_firmware.py
+      - name: Publish release if version is new
+        env:
+          GH_TOKEN: \${{ github.token }}
+          TAG: \${{ steps.firmware.outputs.tag }}
+          TITLE: \${{ steps.firmware.outputs.title }}
+          BODY: \${{ steps.firmware.outputs.body }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; no change."
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$BODY"
+          fi
