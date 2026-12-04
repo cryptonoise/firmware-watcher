@@ -8,7 +8,7 @@ on:
       - 'NikonD-850/**'
       - '.github/workflows/firmware-watcher.yml'
   schedule:
-    - cron: "0 2 * * *"
+    - cron: "0 0 * * *"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   niyien-a1:
     name: Check NiYien Senseflow A1
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 2 * * *'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -46,7 +46,7 @@ jobs:
 
   nikon-d850:
     name: Check Nikon D850
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 2 * * *'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
