@@ -53,40 +53,43 @@ def main():
     parser = PageEvents()
     parser.feed(fetch(PRODUCT_URL))
 
-    start = next(
+    page_text = " ".join(value for kind, value in parser.events if kind == "text")
+    lens_pattern = re.escape(LENS_NAME)
+    version_patterns = (
+        re.compile(
+            r"(?:Firmware|Прошивка)\\s+" + lens_pattern + r"\\s+Ver\\.?\\s*([0-9]+(?:\\.[0-9]+)+)",
+            re.IGNORECASE,
+        ),
+        re.compile(
+            lens_pattern + r"\\s+(?:Firmware|Прошивка)\\s+Ver\\.?\\s*([0-9]+(?:\\.[0-9]+)+)",
+            re.IGNORECASE,
+        ),
+    )
+    version_match = next(
+        (match for pattern in version_patterns if (match := pattern.search(page_text))),
+        None,
+    )
+    if not version_match:
+        raise ValueError("Could not find the Nikon lens firmware version row")
+
+    download_page = next(
         (
-            index
-            for index, (kind, value) in enumerate(parser.events)
-            if kind == "text"
-            and LENS_NAME.casefold() in value.casefold()
-            and re.search(r"\\bVer\\.?\\s*[0-9]", value, re.IGNORECASE)
+            urljoin(PRODUCT_URL, value)
+            for kind, value in parser.events
+            if kind == "link" and re.search(r"/(?:en/)?download/fw/\\d+\\.html", value)
         ),
         None,
     )
-    if start is None:
-        raise ValueError(f"Could not find a versioned firmware row for {LENS_NAME}")
-
-    entry_text = parser.events[start][1]
-    version_match = re.search(
-        r"\\bVer\\.?\\s*([0-9]+(?:\\.[0-9]+)+)",
-        entry_text,
-        re.IGNORECASE,
-    )
-    if not version_match:
-        raise ValueError("Found the Nikon lens firmware row but could not read its version")
-
-    section = parser.events[start:start + 20]
-    download_page = None
-    for kind, value in section:
-        if kind == "link" and re.search(r"/(?:en/)?download/fw/\\d+\\.html", value):
-            download_page = urljoin(PRODUCT_URL, value)
-            break
     if not download_page:
         raise ValueError("Found the lens firmware version but could not locate its official download page")
 
-    date_match = re.search(r"\\b(20\\d{2}/\\d{1,2}/\\d{1,2})\\b", entry_text)
-    release_date = date_match.group(1) if date_match else "not listed"
     version = version_match.group(1)
+    date_match = re.search(
+        r"(?:Firmware|Прошивка)\\s+" + lens_pattern + r".{0,80}?\\b(20\\d{2}/\\d{1,2}/\\d{1,2})\\b",
+        page_text,
+        re.IGNORECASE,
+    )
+    release_date = date_match.group(1) if date_match else "not listed"
 
     body = [
         f"Official Nikon {LENS_NAME} lens firmware: **{version}**",
